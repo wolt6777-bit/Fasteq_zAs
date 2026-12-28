@@ -1,0 +1,21 @@
+{
+	"schemaVersion": 1,
+	"id": "fasteq_zas",
+	"version": "${version}",
+	"name": "fasteq_Zas",
+	"description": "Własny wzór ekwipunku i układanie eq pod klawiszem.",
+	"authors": [],
+	"license": "CC0-1.0",
+	"environment": "client",
+	"entrypoints": {
+		"client": [
+			"com.zaas.fasteq.FastEqClient"
+		]
+	},
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~1.21.11",
+		"java": ">=21",
+		"fabric-api": "*"
+	}
+}
