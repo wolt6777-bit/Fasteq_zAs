@@ -11,6 +11,7 @@ import org.lwjgl.glfw.GLFW;
 public final class FastEqClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
+		License.load();
 		EqLayout layout = EqLayout.load();
 		EqSorter sorter = new EqSorter(layout);
 
@@ -23,12 +24,17 @@ public final class FastEqClient implements ClientModInitializer {
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			while (openKey.consumeClick()) {
 				if (client.player != null && client.screen == null) {
-					client.setScreen(new EqScreen(layout, openKey));
+					client.setScreen(License.valid() ? new EqScreen(layout, openKey) : new LicenseScreen());
 				}
 			}
 			while (sortKey.consumeClick()) {
-				sorter.start(client);
+				if (License.valid()) {
+					sorter.start(client);
+				} else if (client.player != null && client.screen == null) {
+					client.setScreen(new LicenseScreen());
+				}
 			}
+			License.tick(client);
 			sorter.tick(client);
 		});
 	}
