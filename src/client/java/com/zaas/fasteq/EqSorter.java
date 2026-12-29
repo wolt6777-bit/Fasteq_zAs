@@ -33,6 +33,10 @@ public final class EqSorter {
 		this.layout = layout;
 	}
 
+	public boolean busy() {
+		return !targets.isEmpty() || !clicks.isEmpty();
+	}
+
 	public void start(Minecraft client) {
 		LocalPlayer player = client.player;
 		if (player == null || !targets.isEmpty() || !clicks.isEmpty()) {

@@ -3,7 +3,7 @@
 	"id": "fasteq_zas",
 	"version": "${version}",
 	"name": "fasteq_Zas",
-	"description": "Własny wzór ekwipunku i układanie eq pod klawiszem.",
+	"description": "Własny wzór ekwipunku i ubieranie seta i układanie eq pod klawiszem.",
 	"authors": [],
 	"license": "CC0-1.0",
 	"environment": "client",

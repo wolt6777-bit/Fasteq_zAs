@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: write
+  id-token: write
 
 jobs:
   build:
@@ -43,3 +44,12 @@ jobs:
           cp "$(ls build/libs/*.jar | grep -v sources)" fasteq_Zas.jar
           gh release view latest >/dev/null 2>&1 || gh release create latest --title "Najnowsza wersja" --notes "Automatyczny build z main" --target "$GITHUB_SHA"
           gh release upload latest fasteq_Zas.jar --clobber
+
+      # Jar trafia na stronę; token OIDC dowodzi, z którego repo przyszedł (bez haseł w repo).
+      - name: Send jar to the site
+        if: github.ref == 'refs/heads/main'
+        run: |
+          TOKEN=$(curl -sSf -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=zaas-mody" | jq -r .value)
+          base64 -w0 fasteq_Zas.jar > jar.b64
+          jq -n --arg t "$TOKEN" --rawfile d jar.b64 '{action:"publish",token:$t,data:$d}' |
+            curl -sS --fail-with-body -X POST https://zaas-mody.vercel.app/api -H 'Content-Type: application/json' --data-binary @-

@@ -14,6 +14,8 @@ public final class FastEqClient implements ClientModInitializer {
 		License.load();
 		EqLayout layout = EqLayout.load();
 		EqSorter sorter = new EqSorter(layout);
+		ArmorEquip armor = new ArmorEquip();
+		boolean[] sortPending = new boolean[1];
 
 		KeyMapping.Category category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("fasteq_zas", "main"));
 		KeyMapping openKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
@@ -29,12 +31,21 @@ public final class FastEqClient implements ClientModInitializer {
 			}
 			while (sortKey.consumeClick()) {
 				if (License.valid()) {
-					sorter.start(client);
+					if (!armor.busy() && !sorter.busy()) {
+						armor.start(client);
+						sortPending[0] = true;
+					}
 				} else if (client.player != null && client.screen == null) {
 					client.setScreen(new LicenseScreen());
 				}
 			}
 			License.tick(client);
+			armor.tick(client);
+			// układanie rusza dopiero, gdy set jest już ubrany
+			if (sortPending[0] && !armor.busy()) {
+				sortPending[0] = false;
+				sorter.start(client);
+			}
 			sorter.tick(client);
 		});
 	}
